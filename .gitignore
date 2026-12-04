@@ -1,0 +1,20 @@
+# Claves y credenciales (nunca al repositorio)
+*.pem
+*.ppk
+*.key
+*secretos*
+*.env
+.env*
+credentials
+config.ini
+app.ini
+*.bak
+
+# Credenciales de AWS CLI
+.aws/
+
+# Respaldos y temporales
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
