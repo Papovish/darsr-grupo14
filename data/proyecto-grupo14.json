@@ -40,7 +40,7 @@
     { "id": "A-11", "nombre": "Datos personales de clientes (tabla clientes)", "tipo": "Información", "zona": "BD", "ip": "—", "servicio": "Nombre, RUT, correo, teléfono, dirección", "clasificacion": "Confidencial (datos personales)", "responsable": "Responsable de datos" },
     { "id": "A-12", "nombre": "Respaldo de configuración backup/config.php.bak", "tipo": "Información", "zona": "Servidor web", "ip": "—", "servicio": "Copia de credenciales de la BD publicada", "clasificacion": "Restringida", "responsable": "Desarrollo web" },
     { "id": "A-13", "nombre": "VPC AWS darsr-g14-vpc", "tipo": "Servicio cloud", "zona": "AWS us-east-1", "ip": "10.14.0.0/16", "servicio": "Red virtual de destino", "clasificacion": "Interna", "responsable": "Equipo del grupo 14 (responsabilidad compartida)" },
-    { "id": "A-14", "nombre": "EC2 servidor web (AWS)", "tipo": "Servicio cloud", "zona": "AWS subred pública", "ip": "10.14.1.87 / 98.94.109.69", "servicio": "Apache + PHP 8.3 + HTTPS", "clasificacion": "Interna", "responsable": "Equipo del grupo 14 (responsabilidad compartida)" },
+    { "id": "A-14", "nombre": "EC2 servidor web (AWS)", "tipo": "Servicio cloud", "zona": "AWS subred pública", "ip": "10.14.1.87 / <IP-PUBLICA>", "servicio": "Apache + PHP 8.3 + HTTPS", "clasificacion": "Interna", "responsable": "Equipo del grupo 14 (responsabilidad compartida)" },
     { "id": "A-15", "nombre": "EC2 base de datos (AWS)", "tipo": "Servicio cloud", "zona": "AWS subred privada", "ip": "10.14.2.65", "servicio": "MariaDB 10.11 (darsr_g14)", "clasificacion": "Confidencial", "responsable": "Equipo del grupo 14 (responsabilidad compartida)" }
   ],
 
@@ -113,7 +113,7 @@
       { "id": "EV-02", "etapa": "E3", "tipo": "Reglas configuradas", "descripcion": "SG web: 80 y 443 desde 0.0.0.0/0; 22 desde IP de administración. SG BD: 3306 desde sg-09948db4152f5d3c3; 22 desde el SG web." },
       { "id": "EV-03", "etapa": "E4", "tipo": "Captura de consola", "descripcion": "Salida de SHOW DATABASES, SELECT user,host FROM mysql.user y SHOW TABLES sobre darsr_g14 (registrada en el log de sesión)." },
       { "id": "EV-04", "etapa": "E6", "tipo": "Prueba de funcionamiento", "descripcion": "Pedido N.º 1 registrado de extremo a extremo; stock 15 → 14; RUT cifrado en clientes.rut." },
-      { "id": "EV-05", "etapa": "E1", "tipo": "Identificador de recurso", "descripcion": "Trail darsr-g14-trail (ARN arn:aws:cloudtrail:us-east-1:211125506348:trail/darsr-g14-trail) y budget darsr-g14-presupuesto (USD 5)." }
+      { "id": "EV-05", "etapa": "E1", "tipo": "Identificador de recurso", "descripcion": "Trail darsr-g14-trail (ARN arn:aws:cloudtrail:us-east-1:<CUENTA>:trail/darsr-g14-trail) y budget darsr-g14-presupuesto (USD 5)." }
     ]
   },
 
