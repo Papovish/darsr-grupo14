@@ -77,6 +77,7 @@ Las pruebas están en `data/proyecto-grupo14.json` y cada una tiene su método y
 - **Escaneo de puertos (nmap):** 22, 80 y 443 abiertos en la web (22 solo desde la IP de administración). 139, 445 y 3306 filtrados desde Internet.
 - **Respaldo y restauración:** la restauración de `darsr_g14` en una base temporal coincide tabla por tabla con el origen. Registro en `evidencias/migracion/verificacion-T12-T16.md`.
 - **Riesgo residual:** todos los riesgos residuales cumplen el criterio (R ≤ 9).
+- **Capturas:** en evidencias/capturas/ (catálogo de la tienda, login del panel de administración, matriz y verificación del sistema).
 
 ## Limitaciones conocidas
 
