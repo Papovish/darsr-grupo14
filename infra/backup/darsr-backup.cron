@@ -1,0 +1,1 @@
+30 3 * * * root /usr/local/sbin/backup-darsr.sh >> /var/log/darsr-backup.log 2>&1

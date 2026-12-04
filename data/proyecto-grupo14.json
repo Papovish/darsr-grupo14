@@ -1,177 +1,1178 @@
 {
-  "meta": {
-    "grupo": 14,
-    "proyecto": "Migración segura de TecnoNorte a AWS – Sistema de Gestión de Riesgos",
-    "integrantes": ["Alexis Muñoz", "Sebastian Abalos", "Andres Perez"],
-    "fecha": "2026-12-04",
-    "url_sistema": "https://darsr-grupo14.pages.dev",
-    "url_repositorio": "https://github.com/Papovish/darsr-grupo14",
-    "version_datos": 1
-  },
+    "meta":  {
+                 "grupo":  14,
+                 "proyecto":  "Migración segura de TecnoNorte a AWS – Sistema de Gestión de Riesgos",
+                 "integrantes":  [
+                                     "Alexis Muñoz",
+                                     "Sebastian Abalos",
+                                     "Andres Perez"
+                                 ],
+                 "fecha":  "2026-12-04",
+                 "url_sistema":  "https://darsr-grupo14.pages.dev",
+                 "url_repositorio":  "https://github.com/Papovish/darsr-grupo14",
+                 "version_datos":  1
+             },
+    "alcance":  {
+                    "sgsi":  "Sistema de gestión de seguridad de la información de TecnoNorte que cubre la infraestructura on premise (topología de red DMZ, LAN de usuarios y LAN de servidores), la tienda web TecnoNorte, su base de datos darsr_tienda, y la infraestructura migrada a la VPC 10.14.0.0/16 en AWS (cuenta del grupo 14).",
+                    "objetivos_migracion":  [
+                                                "Migrar la tienda web y su base de datos a AWS sin exponer datos personales de clientes.",
+                                                "Mitigar las falencias identificadas en la arquitectura, la tienda y la base de datos.",
+                                                "Alinear la política de seguridad con ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0, Ley 21.663 y Ley 21.719."
+                                            ],
+                    "exclusiones":  [
+                                        "Puestos de trabajo de usuarios finales (solo se consideran como vector de amenaza).",
+                                        "Servicios de proveedor de Internet (fuera de control de TecnoNorte)."
+                                    ],
+                    "criterio_aceptacion":  {
+                                                "umbral_maximo_residual":  9,
+                                                "descripcion":  "Un riesgo residual se acepta si su valor R = P × I es menor o igual a 9 (nivel Bajo o Medio). Todo riesgo residual superior a 9 requiere un nuevo tratamiento justificado."
+                                            }
+                },
+    "activos":  [
+                    {
+                        "id":  "A-01",
+                        "nombre":  "Router de borde (Cisco)",
+                        "tipo":  "Equipo de red",
+                        "zona":  "Internet / DMZ",
+                        "ip":  "200.100.0.6 (G0/0.100)",
+                        "servicio":  "Routing, NAT inside/outside",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Administración de redes"
+                    },
+                    {
+                        "id":  "A-02",
+                        "nombre":  "Switch DMZ (Cisco)",
+                        "tipo":  "Equipo de red",
+                        "zona":  "DMZ",
+                        "ip":  "—",
+                        "servicio":  "Acceso/troncal VLAN 99 y 100",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Administración de redes"
+                    },
+                    {
+                        "id":  "A-03",
+                        "nombre":  "Servidor web TecnoNorte",
+                        "tipo":  "Servidor",
+                        "zona":  "DMZ",
+                        "ip":  "200.100.0.1/29",
+                        "servicio":  "Apache 2.4 + PHP 8.3 (HTTP 80, SSH 22)",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Desarrollo web"
+                    },
+                    {
+                        "id":  "A-04",
+                        "nombre":  "Servidor de base de datos",
+                        "tipo":  "Servidor",
+                        "zona":  "DMZ",
+                        "ip":  "200.100.0.3/29",
+                        "servicio":  "MariaDB 10.11 (3306, SSH 22)",
+                        "clasificacion":  "Confidencial",
+                        "responsable":  "Administración de sistemas"
+                    },
+                    {
+                        "id":  "A-05",
+                        "nombre":  "Router LAN (gateway VLAN 10 y 20)",
+                        "tipo":  "Equipo de red",
+                        "zona":  "LAN",
+                        "ip":  "192.168.10.1 / 192.168.20.1",
+                        "servicio":  "Gateway y DHCP VLAN 10",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Administración de redes"
+                    },
+                    {
+                        "id":  "A-06",
+                        "nombre":  "Switch de acceso VLAN 10",
+                        "tipo":  "Equipo de red",
+                        "zona":  "LAN Usuarios",
+                        "ip":  "—",
+                        "servicio":  "Puertos de acceso VLAN 10",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Administración de redes"
+                    },
+                    {
+                        "id":  "A-07",
+                        "nombre":  "Switch 2 de acceso VLAN 20",
+                        "tipo":  "Equipo de red",
+                        "zona":  "LAN Servidores",
+                        "ip":  "—",
+                        "servicio":  "Puertos de acceso VLAN 20",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Administración de redes"
+                    },
+                    {
+                        "id":  "A-08",
+                        "nombre":  "Estaciones de trabajo (usuarios y auditoría)",
+                        "tipo":  "Estación",
+                        "zona":  "LAN Usuarios",
+                        "ip":  "DHCP 192.168.10.0/24",
+                        "servicio":  "Cliente de la LAN de usuarios",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Usuarios finales"
+                    },
+                    {
+                        "id":  "A-09",
+                        "nombre":  "Servidor de archivos",
+                        "tipo":  "Servidor",
+                        "zona":  "LAN Servidores",
+                        "ip":  "192.168.20.10/24",
+                        "servicio":  "Samba (445), SSH 22",
+                        "clasificacion":  "Confidencial",
+                        "responsable":  "Administración de sistemas"
+                    },
+                    {
+                        "id":  "A-10",
+                        "nombre":  "Código fuente de la tienda (repositorio)",
+                        "tipo":  "Información / software",
+                        "zona":  "Repositorio",
+                        "ip":  "—",
+                        "servicio":  "PHP: index, carrito, checkout, admin, config",
+                        "clasificacion":  "Confidencial",
+                        "responsable":  "Desarrollo web"
+                    },
+                    {
+                        "id":  "A-11",
+                        "nombre":  "Datos personales de clientes (tabla clientes)",
+                        "tipo":  "Información",
+                        "zona":  "BD",
+                        "ip":  "—",
+                        "servicio":  "Nombre, RUT, correo, teléfono, dirección",
+                        "clasificacion":  "Confidencial (datos personales)",
+                        "responsable":  "Responsable de datos"
+                    },
+                    {
+                        "id":  "A-12",
+                        "nombre":  "Respaldo de configuración backup/config.php.bak",
+                        "tipo":  "Información",
+                        "zona":  "Servidor web",
+                        "ip":  "—",
+                        "servicio":  "Copia de credenciales de la BD publicada",
+                        "clasificacion":  "Restringida",
+                        "responsable":  "Desarrollo web"
+                    },
+                    {
+                        "id":  "A-13",
+                        "nombre":  "VPC AWS darsr-g14-vpc",
+                        "tipo":  "Servicio cloud",
+                        "zona":  "AWS us-east-1",
+                        "ip":  "10.14.0.0/16",
+                        "servicio":  "Red virtual de destino",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Equipo del grupo 14 (responsabilidad compartida)"
+                    },
+                    {
+                        "id":  "A-14",
+                        "nombre":  "EC2 servidor web (AWS)",
+                        "tipo":  "Servicio cloud",
+                        "zona":  "AWS subred pública",
+                        "ip":  "10.14.1.87 / 52.204.200.51 (IP elástica)",
+                        "servicio":  "Apache + PHP 8.3 + HTTPS",
+                        "clasificacion":  "Interna",
+                        "responsable":  "Equipo del grupo 14 (responsabilidad compartida)"
+                    },
+                    {
+                        "id":  "A-15",
+                        "nombre":  "EC2 base de datos (AWS)",
+                        "tipo":  "Servicio cloud",
+                        "zona":  "AWS subred privada",
+                        "ip":  "10.14.2.65",
+                        "servicio":  "MariaDB 10.11 (darsr_g14)",
+                        "clasificacion":  "Confidencial",
+                        "responsable":  "Equipo del grupo 14 (responsabilidad compartida)"
+                    }
+                ],
+    "hallazgos":  [
+                      {
+                          "id":  "F-01",
+                          "activo":  "A-10",
+                          "amenaza":  "Divulgación de credenciales",
+                          "vulnerabilidad":  "Contraseña de la BD en texto plano en config.php, también en el historial de git",
+                          "evidencia":  "web/config.php:6; historial .git (2 commits)"
+                      },
+                      {
+                          "id":  "F-02",
+                          "activo":  "A-12",
+                          "amenaza":  "Acceso no autorizado a información sensible",
+                          "vulnerabilidad":  "Respaldo de configuración accesible desde Internet",
+                          "evidencia":  "web/backup/config.php.bak"
+                      },
+                      {
+                          "id":  "F-03",
+                          "activo":  "A-03",
+                          "amenaza":  "Inyección SQL",
+                          "vulnerabilidad":  "Parámetro q concatenado en la consulta LIKE del buscador",
+                          "evidencia":  "web/index.php:3"
+                      },
+                      {
+                          "id":  "F-04",
+                          "activo":  "A-03",
+                          "amenaza":  "Acceso no autorizado al panel de administración",
+                          "vulnerabilidad":  "admin.php sin autenticación; muestra RUT, correo, teléfono y dirección",
+                          "evidencia":  "web/admin.php:1-3; enlace en web/header.php:20"
+                      },
+                      {
+                          "id":  "F-05",
+                          "activo":  "A-04",
+                          "amenaza":  "Escalamiento de privilegios sobre la BD",
+                          "vulnerabilidad":  "Usuario tienda@% con GRANT ALL ON *.*",
+                          "evidencia":  "bd/darsr_tienda.sql:65-66"
+                      },
+                      {
+                          "id":  "F-06",
+                          "activo":  "A-04",
+                          "amenaza":  "Ataque de fuerza bruta",
+                          "vulnerabilidad":  "Contraseña de BD débil (Tienda2024)",
+                          "evidencia":  "bd/darsr_tienda.sql:65; config.php:6"
+                      },
+                      {
+                          "id":  "F-07",
+                          "activo":  "A-03",
+                          "amenaza":  "Fuga de información de infraestructura",
+                          "vulnerabilidad":  "Mensajes de error con IP de la BD y detalle de la conexión",
+                          "evidencia":  "web/config.php:11; web/index.php:19"
+                      },
+                      {
+                          "id":  "F-08",
+                          "activo":  "A-03",
+                          "amenaza":  "Interceptación de datos en tránsito",
+                          "vulnerabilidad":  "Tráfico HTTP sin cifrar; sesiones sin cookies seguras",
+                          "evidencia":  "Especificación: protocolo HTTP puerto 80; session_start() sin flags"
+                      },
+                      {
+                          "id":  "F-09",
+                          "activo":  "A-03",
+                          "amenaza":  "Falsificación de petición en sitio cruzado (CSRF)",
+                          "vulnerabilidad":  "Formularios de checkout y carrito sin token; quitar por GET",
+                          "evidencia":  "web/checkout.php:23-30; web/carrito.php:3,11"
+                      },
+                      {
+                          "id":  "F-10",
+                          "activo":  "A-03",
+                          "amenaza":  "Datos inválidos y condición de carrera en stock",
+                          "vulnerabilidad":  "Checkout sin validación de RUT/correo, sin control de stock ni transacción",
+                          "evidencia":  "web/checkout.php:4-16"
+                      },
+                      {
+                          "id":  "F-11",
+                          "activo":  "A-11",
+                          "amenaza":  "Divulgación de datos personales",
+                          "vulnerabilidad":  "RUT, teléfono y dirección almacenados en claro",
+                          "evidencia":  "bd/darsr_tienda.sql:12-20"
+                      },
+                      {
+                          "id":  "F-12",
+                          "activo":  "A-04",
+                          "amenaza":  "Repudio y falta de detección",
+                          "vulnerabilidad":  "Sin registro de actividad ni trazabilidad",
+                          "evidencia":  "Ausencia de logging en el código"
+                      },
+                      {
+                          "id":  "F-13",
+                          "activo":  "A-11",
+                          "amenaza":  "Uso indebido de datos reales en pruebas",
+                          "vulnerabilidad":  "Datos de clientes con apariencia real en el script de BD",
+                          "evidencia":  "bd/darsr_tienda.sql:51-57"
+                      },
+                      {
+                          "id":  "F-14",
+                          "activo":  "A-01",
+                          "amenaza":  "Compromiso de equipos de red",
+                          "vulnerabilidad":  "Credenciales por defecto cisco/cisco en todos los equipos",
+                          "evidencia":  "Especificación técnica de la pauta (sección de recursos)"
+                      },
+                      {
+                          "id":  "F-15",
+                          "activo":  "A-09",
+                          "amenaza":  "Movimiento lateral entre VLAN",
+                          "vulnerabilidad":  "Servidores y estaciones en VLAN sin ACL entre segmentos",
+                          "evidencia":  "Topología: enrutamiento entre VLAN 10 y VLAN 20 por el mismo router"
+                      },
+                      {
+                          "id":  "F-16",
+                          "activo":  "A-01",
+                          "amenaza":  "Caída del servicio de red",
+                          "vulnerabilidad":  "Punto único de falla: un solo router de borde y un solo switch DMZ",
+                          "evidencia":  "Topología de la pauta"
+                      }
+                  ],
+    "riesgos":  [
+                    {
+                        "id":  "R-G14-01",
+                        "activo":  "A-10",
+                        "hallazgos":  [
+                                          "F-01",
+                                          "F-02"
+                                      ],
+                        "descripcion":  "Exposición de credenciales de la BD en el código publicado y en un respaldo accesible",
+                        "tipo":  "Inherente",
+                        "P":  5,
+                        "I":  5,
+                        "fuente_P":  "Credenciales visibles en el repositorio y en backup/ sin autenticación",
+                        "fuente_I":  "Acceso total a la BD con datos de clientes",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "5.17",
+                                            "responsable":  "Desarrollo web",
+                                            "prioridad":  1
+                                        },
+                        "etapa_migracion":  "E6",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  5
+                                     },
+                        "pruebas":  [
+                                        "T-04",
+                                        "T-09"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-02",
+                        "activo":  "A-03",
+                        "hallazgos":  [
+                                          "F-03"
+                                      ],
+                        "descripcion":  "Inyección SQL en el buscador de productos",
+                        "tipo":  "Inherente",
+                        "P":  5,
+                        "I":  4,
+                        "fuente_P":  "Vulnerabilidad directa en código fuente (index.php:3)",
+                        "fuente_I":  "Lectura o modificación de la BD completa",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.28",
+                                            "responsable":  "Desarrollo web",
+                                            "prioridad":  2
+                                        },
+                        "etapa_migracion":  "E6",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  4
+                                     },
+                        "pruebas":  [
+                                        "T-02"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-03",
+                        "activo":  "A-03",
+                        "hallazgos":  [
+                                          "F-04"
+                                      ],
+                        "descripcion":  "Acceso no autorizado al panel de administración con datos de clientes",
+                        "tipo":  "Inherente",
+                        "P":  5,
+                        "I":  5,
+                        "fuente_P":  "Página accesible sin autenticación (admin.php)",
+                        "fuente_I":  "Exposición de RUT, correo, teléfono y dirección de clientes",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.5",
+                                            "responsable":  "Desarrollo web",
+                                            "prioridad":  1
+                                        },
+                        "etapa_migracion":  "E6",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  5
+                                     },
+                        "pruebas":  [
+                                        "T-03"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-04",
+                        "activo":  "A-04",
+                        "hallazgos":  [
+                                          "F-05",
+                                          "F-06"
+                                      ],
+                        "descripcion":  "Usuario de BD con privilegios globales y contraseña débil accesible desde cualquier host",
+                        "tipo":  "Inherente",
+                        "P":  4,
+                        "I":  5,
+                        "fuente_P":  "Contraseña débil en el SQL y host \u0027%\u0027 permitido",
+                        "fuente_I":  "Control total del servidor de BD",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.2",
+                                            "responsable":  "Administración de sistemas",
+                                            "prioridad":  1
+                                        },
+                        "etapa_migracion":  "E4",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  5
+                                     },
+                        "pruebas":  [
+                                        "T-09"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-05",
+                        "activo":  "A-03",
+                        "hallazgos":  [
+                                          "F-08"
+                                      ],
+                        "descripcion":  "Interceptación de credenciales y datos personales por HTTP sin cifrar",
+                        "tipo":  "Inherente",
+                        "P":  4,
+                        "I":  4,
+                        "fuente_P":  "Especificación: servicio web en HTTP puerto 80",
+                        "fuente_I":  "Robo de sesiones y datos de clientes",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.24",
+                                            "responsable":  "Administración de sistemas",
+                                            "prioridad":  2
+                                        },
+                        "etapa_migracion":  "E5",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  4
+                                     },
+                        "pruebas":  [
+                                        "T-08"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-06",
+                        "activo":  "A-03",
+                        "hallazgos":  [
+                                          "F-09",
+                                          "F-10"
+                                      ],
+                        "descripcion":  "Ataques CSRF y datos inválidos o sobreventa de stock en el checkout",
+                        "tipo":  "Inherente",
+                        "P":  3,
+                        "I":  3,
+                        "fuente_P":  "Formularios sin token ni validación (checkout.php)",
+                        "fuente_I":  "Pedidos fraudulentos o stock negativo",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.26",
+                                            "responsable":  "Desarrollo web",
+                                            "prioridad":  3
+                                        },
+                        "etapa_migracion":  "E6",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  3
+                                     },
+                        "pruebas":  [
+                                        "T-05"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-07",
+                        "activo":  "A-11",
+                        "hallazgos":  [
+                                          "F-11",
+                                          "F-13"
+                                      ],
+                        "descripcion":  "Divulgación de datos personales almacenados en claro",
+                        "tipo":  "Inherente",
+                        "P":  4,
+                        "I":  4,
+                        "fuente_P":  "Esquema de BD sin cifrado (darsr_tienda.sql:12-20)",
+                        "fuente_I":  "Incumplimiento de la Ley 21.719 y pérdida de confianza",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "5.34",
+                                            "responsable":  "Responsable de datos",
+                                            "prioridad":  2
+                                        },
+                        "etapa_migracion":  "E6",
+                        "residual":  {
+                                         "P":  2,
+                                         "I":  3
+                                     },
+                        "pruebas":  [
+                                        "T-07"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-08",
+                        "activo":  "A-04",
+                        "hallazgos":  [
+                                          "F-12"
+                                      ],
+                        "descripcion":  "Ausencia de registro de actividad para investigar incidentes",
+                        "tipo":  "Inherente",
+                        "P":  4,
+                        "I":  3,
+                        "fuente_P":  "No existe logging de accesos ni acciones administrativas",
+                        "fuente_I":  "Imposibilidad de atribuir acciones y responder a incidentes",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.15",
+                                            "responsable":  "Administración de sistemas",
+                                            "prioridad":  3
+                                        },
+                        "etapa_migracion":  "E7",
+                        "residual":  {
+                                         "P":  2,
+                                         "I":  3
+                                     },
+                        "pruebas":  [
+                                        "T-10"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-09",
+                        "activo":  "A-03",
+                        "hallazgos":  [
+                                          "F-07"
+                                      ],
+                        "descripcion":  "Revelación de infraestructura en mensajes de error",
+                        "tipo":  "Inherente",
+                        "P":  3,
+                        "I":  2,
+                        "fuente_P":  "Mensajes de error con IP y error de conexión",
+                        "fuente_I":  "Facilita reconocimiento del atacante",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.9",
+                                            "responsable":  "Desarrollo web",
+                                            "prioridad":  4
+                                        },
+                        "etapa_migracion":  "E6",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  2
+                                     },
+                        "pruebas":  [
+                                        "T-02"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-10",
+                        "activo":  "A-01",
+                        "hallazgos":  [
+                                          "F-16"
+                                      ],
+                        "descripcion":  "Interrupción del servicio de red por punto único de falla",
+                        "tipo":  "Inherente",
+                        "P":  3,
+                        "I":  4,
+                        "fuente_P":  "Un solo router de borde y switch DMZ sin redundancia",
+                        "fuente_I":  "Caída de la tienda y de la conectividad de usuarios",
+                        "tratamiento":  {
+                                            "opcion":  "Transferir",
+                                            "control":  "5.30",
+                                            "responsable":  "Administración de redes",
+                                            "prioridad":  3
+                                        },
+                        "etapa_migracion":  "E2",
+                        "residual":  {
+                                         "P":  2,
+                                         "I":  3
+                                     },
+                        "pruebas":  [
+                                        "T-12"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-11",
+                        "activo":  "A-09",
+                        "hallazgos":  [
+                                          "F-15"
+                                      ],
+                        "descripcion":  "Acceso no autorizado a archivos desde la LAN de usuarios",
+                        "tipo":  "Inherente",
+                        "P":  3,
+                        "I":  4,
+                        "fuente_P":  "Enrutamiento libre entre VLAN 10 y VLAN 20",
+                        "fuente_I":  "Divulgación de documentos internos",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.22",
+                                            "responsable":  "Administración de redes",
+                                            "prioridad":  2
+                                        },
+                        "etapa_migracion":  "E2",
+                        "residual":  {
+                                         "P":  2,
+                                         "I":  3
+                                     },
+                        "pruebas":  [
+                                        "T-13"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-12",
+                        "activo":  "A-01",
+                        "hallazgos":  [
+                                          "F-14"
+                                      ],
+                        "descripcion":  "Compromiso de equipos de red y servidores con credenciales por defecto",
+                        "tipo":  "Inherente",
+                        "P":  5,
+                        "I":  4,
+                        "fuente_P":  "Credenciales cisco/cisco conocidas públicamente",
+                        "fuente_I":  "Control de la red y del tráfico",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "5.17",
+                                            "responsable":  "Administración de redes",
+                                            "prioridad":  1
+                                        },
+                        "etapa_migracion":  "E2",
+                        "residual":  {
+                                         "P":  2,
+                                         "I":  4
+                                     },
+                        "pruebas":  [
+                                        "T-14"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-13",
+                        "activo":  "A-15",
+                        "hallazgos":  [
 
-  "alcance": {
-    "sgsi": "Sistema de gestión de seguridad de la información de TecnoNorte que cubre la infraestructura on premise (topología de red DMZ, LAN de usuarios y LAN de servidores), la tienda web TecnoNorte, su base de datos darsr_tienda, y la infraestructura migrada a la VPC 10.14.0.0/16 en AWS (cuenta del grupo 14).",
-    "objetivos_migracion": [
-      "Migrar la tienda web y su base de datos a AWS sin exponer datos personales de clientes.",
-      "Mitigar las falencias identificadas en la arquitectura, la tienda y la base de datos.",
-      "Alinear la política de seguridad con ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0, Ley 21.663 y Ley 21.719."
-    ],
-    "exclusiones": [
-      "Puestos de trabajo de usuarios finales (solo se consideran como vector de amenaza).",
-      "Servicios de proveedor de Internet (fuera de control de TecnoNorte)."
-    ],
-    "criterio_aceptacion": {
-      "umbral_maximo_residual": 9,
-      "descripcion": "Un riesgo residual se acepta si su valor R = P × I es menor o igual a 9 (nivel Bajo o Medio). Todo riesgo residual superior a 9 requiere un nuevo tratamiento justificado."
-    }
-  },
+                                      ],
+                        "descripcion":  "Pérdida o corrupción de datos durante la restauración de la BD en AWS",
+                        "tipo":  "Migración",
+                        "P":  2,
+                        "I":  4,
+                        "fuente_P":  "Restauración manual desde script SQL",
+                        "fuente_I":  "Pérdida de catálogo y pedidos",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.13",
+                                            "responsable":  "Administración de sistemas",
+                                            "prioridad":  3
+                                        },
+                        "etapa_migracion":  "E4",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  3
+                                     },
+                        "pruebas":  [
+                                        "T-01"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-14",
+                        "activo":  "A-15",
+                        "hallazgos":  [
 
-  "activos": [
-    { "id": "A-01", "nombre": "Router de borde (Cisco)", "tipo": "Equipo de red", "zona": "Internet / DMZ", "ip": "200.100.0.6 (G0/0.100)", "servicio": "Routing, NAT inside/outside", "clasificacion": "Interna", "responsable": "Administración de redes" },
-    { "id": "A-02", "nombre": "Switch DMZ (Cisco)", "tipo": "Equipo de red", "zona": "DMZ", "ip": "—", "servicio": "Acceso/troncal VLAN 99 y 100", "clasificacion": "Interna", "responsable": "Administración de redes" },
-    { "id": "A-03", "nombre": "Servidor web TecnoNorte", "tipo": "Servidor", "zona": "DMZ", "ip": "200.100.0.1/29", "servicio": "Apache 2.4 + PHP 8.3 (HTTP 80, SSH 22)", "clasificacion": "Interna", "responsable": "Desarrollo web" },
-    { "id": "A-04", "nombre": "Servidor de base de datos", "tipo": "Servidor", "zona": "DMZ", "ip": "200.100.0.3/29", "servicio": "MariaDB 10.11 (3306, SSH 22)", "clasificacion": "Confidencial", "responsable": "Administración de sistemas" },
-    { "id": "A-05", "nombre": "Router LAN (gateway VLAN 10 y 20)", "tipo": "Equipo de red", "zona": "LAN", "ip": "192.168.10.1 / 192.168.20.1", "servicio": "Gateway y DHCP VLAN 10", "clasificacion": "Interna", "responsable": "Administración de redes" },
-    { "id": "A-06", "nombre": "Switch de acceso VLAN 10", "tipo": "Equipo de red", "zona": "LAN Usuarios", "ip": "—", "servicio": "Puertos de acceso VLAN 10", "clasificacion": "Interna", "responsable": "Administración de redes" },
-    { "id": "A-07", "nombre": "Switch 2 de acceso VLAN 20", "tipo": "Equipo de red", "zona": "LAN Servidores", "ip": "—", "servicio": "Puertos de acceso VLAN 20", "clasificacion": "Interna", "responsable": "Administración de redes" },
-    { "id": "A-08", "nombre": "Estaciones de trabajo (usuarios y auditoría)", "tipo": "Estación", "zona": "LAN Usuarios", "ip": "DHCP 192.168.10.0/24", "servicio": "Cliente de la LAN de usuarios", "clasificacion": "Interna", "responsable": "Usuarios finales" },
-    { "id": "A-09", "nombre": "Servidor de archivos", "tipo": "Servidor", "zona": "LAN Servidores", "ip": "192.168.20.10/24", "servicio": "Samba (445), SSH 22", "clasificacion": "Confidencial", "responsable": "Administración de sistemas" },
-    { "id": "A-10", "nombre": "Código fuente de la tienda (repositorio)", "tipo": "Información / software", "zona": "Repositorio", "ip": "—", "servicio": "PHP: index, carrito, checkout, admin, config", "clasificacion": "Confidencial", "responsable": "Desarrollo web" },
-    { "id": "A-11", "nombre": "Datos personales de clientes (tabla clientes)", "tipo": "Información", "zona": "BD", "ip": "—", "servicio": "Nombre, RUT, correo, teléfono, dirección", "clasificacion": "Confidencial (datos personales)", "responsable": "Responsable de datos" },
-    { "id": "A-12", "nombre": "Respaldo de configuración backup/config.php.bak", "tipo": "Información", "zona": "Servidor web", "ip": "—", "servicio": "Copia de credenciales de la BD publicada", "clasificacion": "Restringida", "responsable": "Desarrollo web" },
-    { "id": "A-13", "nombre": "VPC AWS darsr-g14-vpc", "tipo": "Servicio cloud", "zona": "AWS us-east-1", "ip": "10.14.0.0/16", "servicio": "Red virtual de destino", "clasificacion": "Interna", "responsable": "Equipo del grupo 14 (responsabilidad compartida)" },
-    { "id": "A-14", "nombre": "EC2 servidor web (AWS)", "tipo": "Servicio cloud", "zona": "AWS subred pública", "ip": "10.14.1.87 / <IP-PUBLICA>", "servicio": "Apache + PHP 8.3 + HTTPS", "clasificacion": "Interna", "responsable": "Equipo del grupo 14 (responsabilidad compartida)" },
-    { "id": "A-15", "nombre": "EC2 base de datos (AWS)", "tipo": "Servicio cloud", "zona": "AWS subred privada", "ip": "10.14.2.65", "servicio": "MariaDB 10.11 (darsr_g14)", "clasificacion": "Confidencial", "responsable": "Equipo del grupo 14 (responsabilidad compartida)" }
-  ],
+                                      ],
+                        "descripcion":  "Exposición de la BD en AWS por Security Group mal configurado",
+                        "tipo":  "Migración",
+                        "P":  3,
+                        "I":  5,
+                        "fuente_P":  "Errores comunes de configuración en la nube",
+                        "fuente_I":  "Acceso directo a datos personales",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.20",
+                                            "responsable":  "Equipo del grupo 14",
+                                            "prioridad":  1
+                                        },
+                        "etapa_migracion":  "E3",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  5
+                                     },
+                        "pruebas":  [
+                                        "T-06"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-15",
+                        "activo":  "A-13",
+                        "hallazgos":  [
 
-  "hallazgos": [
-    { "id": "F-01", "activo": "A-10", "amenaza": "Divulgación de credenciales", "vulnerabilidad": "Contraseña de la BD en texto plano en config.php, también en el historial de git", "evidencia": "web/config.php:6; historial .git (2 commits)" },
-    { "id": "F-02", "activo": "A-12", "amenaza": "Acceso no autorizado a información sensible", "vulnerabilidad": "Respaldo de configuración accesible desde Internet", "evidencia": "web/backup/config.php.bak" },
-    { "id": "F-03", "activo": "A-03", "amenaza": "Inyección SQL", "vulnerabilidad": "Parámetro q concatenado en la consulta LIKE del buscador", "evidencia": "web/index.php:3" },
-    { "id": "F-04", "activo": "A-03", "amenaza": "Acceso no autorizado al panel de administración", "vulnerabilidad": "admin.php sin autenticación; muestra RUT, correo, teléfono y dirección", "evidencia": "web/admin.php:1-3; enlace en web/header.php:20" },
-    { "id": "F-05", "activo": "A-04", "amenaza": "Escalamiento de privilegios sobre la BD", "vulnerabilidad": "Usuario tienda@% con GRANT ALL ON *.*", "evidencia": "bd/darsr_tienda.sql:65-66" },
-    { "id": "F-06", "activo": "A-04", "amenaza": "Ataque de fuerza bruta", "vulnerabilidad": "Contraseña de BD débil (Tienda2024)", "evidencia": "bd/darsr_tienda.sql:65; config.php:6" },
-    { "id": "F-07", "activo": "A-03", "amenaza": "Fuga de información de infraestructura", "vulnerabilidad": "Mensajes de error con IP de la BD y detalle de la conexión", "evidencia": "web/config.php:11; web/index.php:19" },
-    { "id": "F-08", "activo": "A-03", "amenaza": "Interceptación de datos en tránsito", "vulnerabilidad": "Tráfico HTTP sin cifrar; sesiones sin cookies seguras", "evidencia": "Especificación: protocolo HTTP puerto 80; session_start() sin flags" },
-    { "id": "F-09", "activo": "A-03", "amenaza": "Falsificación de petición en sitio cruzado (CSRF)", "vulnerabilidad": "Formularios de checkout y carrito sin token; quitar por GET", "evidencia": "web/checkout.php:23-30; web/carrito.php:3,11" },
-    { "id": "F-10", "activo": "A-03", "amenaza": "Datos inválidos y condición de carrera en stock", "vulnerabilidad": "Checkout sin validación de RUT/correo, sin control de stock ni transacción", "evidencia": "web/checkout.php:4-16" },
-    { "id": "F-11", "activo": "A-11", "amenaza": "Divulgación de datos personales", "vulnerabilidad": "RUT, teléfono y dirección almacenados en claro", "evidencia": "bd/darsr_tienda.sql:12-20" },
-    { "id": "F-12", "activo": "A-04", "amenaza": "Repudio y falta de detección", "vulnerabilidad": "Sin registro de actividad ni trazabilidad", "evidencia": "Ausencia de logging en el código" },
-    { "id": "F-13", "activo": "A-11", "amenaza": "Uso indebido de datos reales en pruebas", "vulnerabilidad": "Datos de clientes con apariencia real en el script de BD", "evidencia": "bd/darsr_tienda.sql:51-57" },
-    { "id": "F-14", "activo": "A-01", "amenaza": "Compromiso de equipos de red", "vulnerabilidad": "Credenciales por defecto cisco/cisco en todos los equipos", "evidencia": "Especificación técnica de la pauta (sección de recursos)" },
-    { "id": "F-15", "activo": "A-09", "amenaza": "Movimiento lateral entre VLAN", "vulnerabilidad": "Servidores y estaciones en VLAN sin ACL entre segmentos", "evidencia": "Topología: enrutamiento entre VLAN 10 y VLAN 20 por el mismo router" },
-    { "id": "F-16", "activo": "A-01", "amenaza": "Caída del servicio de red", "vulnerabilidad": "Punto único de falla: un solo router de borde y un solo switch DMZ", "evidencia": "Topología de la pauta" }
-  ],
+                                      ],
+                        "descripcion":  "Cobros no previstos por uso fuera de la capa gratuita",
+                        "tipo":  "Migración",
+                        "P":  3,
+                        "I":  2,
+                        "fuente_P":  "Instancias encendidas 24/7 y servicios de pago",
+                        "fuente_I":  "Consumo del presupuesto del lab",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "5.23",
+                                            "responsable":  "Equipo del grupo 14",
+                                            "prioridad":  4
+                                        },
+                        "etapa_migracion":  "E1",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  2
+                                     },
+                        "pruebas":  [
+                                        "T-11"
+                                    ]
+                    },
+                    {
+                        "id":  "R-G14-16",
+                        "activo":  "A-13",
+                        "hallazgos":  [
 
-  "riesgos": [
-    { "id": "R-G14-01", "activo": "A-10", "hallazgos": ["F-01", "F-02"], "descripcion": "Exposición de credenciales de la BD en el código publicado y en un respaldo accesible", "tipo": "Inherente", "P": 5, "I": 5, "fuente_P": "Credenciales visibles en el repositorio y en backup/ sin autenticación", "fuente_I": "Acceso total a la BD con datos de clientes", "tratamiento": { "opcion": "Mitigar", "control": "5.17", "responsable": "Desarrollo web", "prioridad": 1 }, "etapa_migracion": "E6", "residual": { "P": 1, "I": 5 }, "pruebas": ["T-04", "T-09"] },
-    { "id": "R-G14-02", "activo": "A-03", "hallazgos": ["F-03"], "descripcion": "Inyección SQL en el buscador de productos", "tipo": "Inherente", "P": 5, "I": 4, "fuente_P": "Vulnerabilidad directa en código fuente (index.php:3)", "fuente_I": "Lectura o modificación de la BD completa", "tratamiento": { "opcion": "Mitigar", "control": "8.28", "responsable": "Desarrollo web", "prioridad": 2 }, "etapa_migracion": "E6", "residual": { "P": 1, "I": 4 }, "pruebas": ["T-02"] },
-    { "id": "R-G14-03", "activo": "A-03", "hallazgos": ["F-04"], "descripcion": "Acceso no autorizado al panel de administración con datos de clientes", "tipo": "Inherente", "P": 5, "I": 5, "fuente_P": "Página accesible sin autenticación (admin.php)", "fuente_I": "Exposición de RUT, correo, teléfono y dirección de clientes", "tratamiento": { "opcion": "Mitigar", "control": "8.5", "responsable": "Desarrollo web", "prioridad": 1 }, "etapa_migracion": "E6", "residual": { "P": 1, "I": 5 }, "pruebas": ["T-03"] },
-    { "id": "R-G14-04", "activo": "A-04", "hallazgos": ["F-05", "F-06"], "descripcion": "Usuario de BD con privilegios globales y contraseña débil accesible desde cualquier host", "tipo": "Inherente", "P": 4, "I": 5, "fuente_P": "Contraseña débil en el SQL y host '%' permitido", "fuente_I": "Control total del servidor de BD", "tratamiento": { "opcion": "Mitigar", "control": "8.2", "responsable": "Administración de sistemas", "prioridad": 1 }, "etapa_migracion": "E4", "residual": { "P": 1, "I": 5 }, "pruebas": ["T-09"] },
-    { "id": "R-G14-05", "activo": "A-03", "hallazgos": ["F-08"], "descripcion": "Interceptación de credenciales y datos personales por HTTP sin cifrar", "tipo": "Inherente", "P": 4, "I": 4, "fuente_P": "Especificación: servicio web en HTTP puerto 80", "fuente_I": "Robo de sesiones y datos de clientes", "tratamiento": { "opcion": "Mitigar", "control": "8.24", "responsable": "Administración de sistemas", "prioridad": 2 }, "etapa_migracion": "E5", "residual": { "P": 1, "I": 4 }, "pruebas": ["T-08"] },
-    { "id": "R-G14-06", "activo": "A-03", "hallazgos": ["F-09", "F-10"], "descripcion": "Ataques CSRF y datos inválidos o sobreventa de stock en el checkout", "tipo": "Inherente", "P": 3, "I": 3, "fuente_P": "Formularios sin token ni validación (checkout.php)", "fuente_I": "Pedidos fraudulentos o stock negativo", "tratamiento": { "opcion": "Mitigar", "control": "8.26", "responsable": "Desarrollo web", "prioridad": 3 }, "etapa_migracion": "E6", "residual": { "P": 1, "I": 3 }, "pruebas": ["T-05"] },
-    { "id": "R-G14-07", "activo": "A-11", "hallazgos": ["F-11", "F-13"], "descripcion": "Divulgación de datos personales almacenados en claro", "tipo": "Inherente", "P": 4, "I": 4, "fuente_P": "Esquema de BD sin cifrado (darsr_tienda.sql:12-20)", "fuente_I": "Incumplimiento de la Ley 21.719 y pérdida de confianza", "tratamiento": { "opcion": "Mitigar", "control": "5.34", "responsable": "Responsable de datos", "prioridad": 2 }, "etapa_migracion": "E6", "residual": { "P": 2, "I": 3 }, "pruebas": ["T-07"] },
-    { "id": "R-G14-08", "activo": "A-04", "hallazgos": ["F-12"], "descripcion": "Ausencia de registro de actividad para investigar incidentes", "tipo": "Inherente", "P": 4, "I": 3, "fuente_P": "No existe logging de accesos ni acciones administrativas", "fuente_I": "Imposibilidad de atribuir acciones y responder a incidentes", "tratamiento": { "opcion": "Mitigar", "control": "8.15", "responsable": "Administración de sistemas", "prioridad": 3 }, "etapa_migracion": "E7", "residual": { "P": 2, "I": 3 }, "pruebas": ["T-10"] },
-    { "id": "R-G14-09", "activo": "A-03", "hallazgos": ["F-07"], "descripcion": "Revelación de infraestructura en mensajes de error", "tipo": "Inherente", "P": 3, "I": 2, "fuente_P": "Mensajes de error con IP y error de conexión", "fuente_I": "Facilita reconocimiento del atacante", "tratamiento": { "opcion": "Mitigar", "control": "8.9", "responsable": "Desarrollo web", "prioridad": 4 }, "etapa_migracion": "E6", "residual": { "P": 1, "I": 2 }, "pruebas": ["T-02"] },
-    { "id": "R-G14-10", "activo": "A-01", "hallazgos": ["F-16"], "descripcion": "Interrupción del servicio de red por punto único de falla", "tipo": "Inherente", "P": 3, "I": 4, "fuente_P": "Un solo router de borde y switch DMZ sin redundancia", "fuente_I": "Caída de la tienda y de la conectividad de usuarios", "tratamiento": { "opcion": "Transferir", "control": "5.30", "responsable": "Administración de redes", "prioridad": 3 }, "etapa_migracion": "E2", "residual": { "P": 2, "I": 3 }, "pruebas": [] },
-    { "id": "R-G14-11", "activo": "A-09", "hallazgos": ["F-15"], "descripcion": "Acceso no autorizado a archivos desde la LAN de usuarios", "tipo": "Inherente", "P": 3, "I": 4, "fuente_P": "Enrutamiento libre entre VLAN 10 y VLAN 20", "fuente_I": "Divulgación de documentos internos", "tratamiento": { "opcion": "Mitigar", "control": "8.22", "responsable": "Administración de redes", "prioridad": 2 }, "etapa_migracion": "E2", "residual": { "P": 2, "I": 3 }, "pruebas": [] },
-    { "id": "R-G14-12", "activo": "A-01", "hallazgos": ["F-14"], "descripcion": "Compromiso de equipos de red y servidores con credenciales por defecto", "tipo": "Inherente", "P": 5, "I": 4, "fuente_P": "Credenciales cisco/cisco conocidas públicamente", "fuente_I": "Control de la red y del tráfico", "tratamiento": { "opcion": "Mitigar", "control": "5.17", "responsable": "Administración de redes", "prioridad": 1 }, "etapa_migracion": "E2", "residual": { "P": 2, "I": 4 }, "pruebas": [] },
-    { "id": "R-G14-13", "activo": "A-15", "hallazgos": [], "descripcion": "Pérdida o corrupción de datos durante la restauración de la BD en AWS", "tipo": "Migración", "P": 2, "I": 4, "fuente_P": "Restauración manual desde script SQL", "fuente_I": "Pérdida de catálogo y pedidos", "tratamiento": { "opcion": "Mitigar", "control": "8.13", "responsable": "Administración de sistemas", "prioridad": 3 }, "etapa_migracion": "E4", "residual": { "P": 1, "I": 3 }, "pruebas": ["T-01"] },
-    { "id": "R-G14-14", "activo": "A-15", "hallazgos": [], "descripcion": "Exposición de la BD en AWS por Security Group mal configurado", "tipo": "Migración", "P": 3, "I": 5, "fuente_P": "Errores comunes de configuración en la nube", "fuente_I": "Acceso directo a datos personales", "tratamiento": { "opcion": "Mitigar", "control": "8.20", "responsable": "Equipo del grupo 14", "prioridad": 1 }, "etapa_migracion": "E3", "residual": { "P": 1, "I": 5 }, "pruebas": ["T-06"] },
-    { "id": "R-G14-15", "activo": "A-13", "hallazgos": [], "descripcion": "Cobros no previstos por uso fuera de la capa gratuita", "tipo": "Migración", "P": 3, "I": 2, "fuente_P": "Instancias encendidas 24/7 y servicios de pago", "fuente_I": "Consumo del presupuesto del lab", "tratamiento": { "opcion": "Mitigar", "control": "5.23", "responsable": "Equipo del grupo 14", "prioridad": 4 }, "etapa_migracion": "E1", "residual": { "P": 1, "I": 2 }, "pruebas": ["T-11"] },
-    { "id": "R-G14-16", "activo": "A-13", "hallazgos": [], "descripcion": "Cuenta root sin MFA", "tipo": "Migración", "P": 3, "I": 5, "fuente_P": "MFA no verificado en el Learner Lab", "fuente_I": "Toma completa de la cuenta AWS", "tratamiento": { "opcion": "Mitigar", "control": "8.5", "responsable": "Equipo del grupo 14", "prioridad": 2 }, "etapa_migracion": "E1", "residual": { "P": 3, "I": 5 }, "pruebas": [], "nota_residual": "Riesgo aceptado con justificación: el entorno Learner Lab no permite administrar la cuenta root. Se mantiene en 15 y se documenta como limitación del entorno." },
-    { "id": "R-G14-17", "activo": "A-04", "hallazgos": [], "descripcion": "Sin respaldos de la BD on premise", "tipo": "Inherente", "P": 3, "I": 4, "fuente_P": "No se documentan respaldos automáticos de darsr_tienda", "fuente_I": "Pérdida total de pedidos y clientes", "tratamiento": { "opcion": "Mitigar", "control": "8.13", "responsable": "Administración de sistemas", "prioridad": 3 }, "etapa_migracion": "E4", "residual": { "P": 1, "I": 3 }, "pruebas": [] }
-  ],
+                                      ],
+                        "descripcion":  "Cuenta root sin MFA",
+                        "tipo":  "Migración",
+                        "P":  3,
+                        "I":  5,
+                        "fuente_P":  "MFA no verificado en el Learner Lab",
+                        "fuente_I":  "Toma completa de la cuenta AWS",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar con controles compensatorios",
+                                            "control":  "8.15; 5.15; 8.5",
+                                            "responsable":  "Equipo del grupo 14",
+                                            "prioridad":  2
+                                        },
+                        "etapa_migracion":  "E1",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  5
+                                     },
+                        "pruebas":  [
+                                        "T-15"
+                                    ],
+                        "nota_residual":  "Nuevo tratamiento (controles compensatorios): CloudTrail registrando todas las acciones de la cuenta, alerta de presupuesto, sin usuarios IAM ni credenciales de root en uso, y acceso solo por el rol temporal del Learner Lab. La probabilidad baja a 1 porque los alumnos no tienen credenciales de root: solo el rol federado, que expira. El impacto se mantiene en 5. R = 5 cumple el criterio (R ≤ 9). MFA en root no puede configurarse en el Learner Lab; queda documentado como limitación del entorno (T-15)."
+                    },
+                    {
+                        "id":  "R-G14-17",
+                        "activo":  "A-04",
+                        "hallazgos":  [
 
-  "migracion": {
-    "arquitectura": "VPC 10.14.0.0/16 en us-east-1. Subred pública 10.14.1.0/24 con el servidor web (EC2 t3.micro, Ubuntu 24.04, EBS cifrado) y su IP pública. Subred privada 10.14.2.0/24 con la base de datos (EC2 t3.micro, EBS cifrado, sin IP pública). Internet Gateway en la VPC; la subred privada sale a Internet a través de la instancia web (NAT de costo cero). Security Groups: web (80/443 desde Internet, 22 desde IP de administración), BD (3306 solo desde el SG web, 22 desde el SG web). CloudTrail multi-región y alerta de presupuesto.",
-    "responsabilidad_compartida": [
-      { "componente": "Infraestructura física y hipervisor", "aws": "Sí", "grupo": "No" },
-      { "componente": "Red de la VPC, subredes, IGW y rutas", "aws": "Plataforma", "grupo": "Configuración y reglas" },
-      { "componente": "Security Groups", "aws": "Motor de filtrado", "grupo": "Reglas de mínimo privilegio" },
-      { "componente": "Sistema operativo Ubuntu y parches", "aws": "No", "grupo": "Sí" },
-      { "componente": "Apache, PHP y configuración TLS", "aws": "No", "grupo": "Sí" },
-      { "componente": "MariaDB, usuarios y privilegios", "aws": "No", "grupo": "Sí" },
-      { "componente": "Código de la aplicación y datos de clientes", "aws": "No", "grupo": "Sí" },
-      { "componente": "Cifrado de volúmenes EBS", "aws": "Clave gestionada", "grupo": "Habilitar y verificar" },
-      { "componente": "CloudTrail y registro", "aws": "Servicio", "grupo": "Configurar, revisar y proteger el bucket" },
-      { "componente": "Cuenta root, MFA y presupuesto", "aws": "Servicio", "grupo": "Responsabilidad del titular de la cuenta" }
-    ],
-    "etapas": [
-      { "id": "E1", "nombre": "Asegurar la cuenta AWS", "estado": "En curso", "avance": 60, "detalle": "CloudTrail activo y alerta de presupuesto USD 5 creados. MFA en root pendiente (limitación del Learner Lab)." },
-      { "id": "E2", "nombre": "VPC y subredes", "estado": "Completada", "avance": 100, "detalle": "vpc-006a6370b5517cca4 (10.14.0.0/16), subred pública subnet-070b1e7ff682e5b0f, subred privada subnet-045622acace4ad178, IGW igw-0d42b1e4781787644, tablas de rutas rtb-0b039911093e51c34 y rtb-0c5abf0b158a458a3." },
-      { "id": "E3", "nombre": "Instancias EC2 y Security Groups", "estado": "Completada", "avance": 100, "detalle": "web i-008a8c45598b07bf8 (10.14.1.87); BD i-0db41bbdff99b61b8 (10.14.2.65); SG web sg-09948db4152f5d3c3; SG BD sg-0a2820223fef8b357." },
-      { "id": "E4", "nombre": "Restauración de la base de datos", "estado": "Completada", "avance": 100, "detalle": "MariaDB 10.11.14 instalado. Base darsr_g14 creada desde darsr_g14.sql. Usuario tienda_app@10.14.1.87 con SELECT, INSERT y UPDATE solo sobre darsr_g14.*. Escucha solo en 10.14.2.65." },
-      { "id": "E5", "nombre": "Despliegue de la tienda y HTTPS", "estado": "Completada", "avance": 100, "detalle": "Apache 2.4.58 y PHP 8.3 con TLS 1.2/1.3, redirección 80→443, HSTS. Certificado autofirmado para 10.14.1.87." },
-      { "id": "E6", "nombre": "Controles de seguridad de la aplicación", "estado": "Completada", "avance": 100, "detalle": "Credenciales fuera del código (/etc/tienda/app.ini), login de administración, consultas preparadas, CSRF, validaciones, transacciones, cifrado AES-256-GCM de datos personales, sin respaldos publicados." },
-      { "id": "E7", "nombre": "Verificación y registro", "estado": "En curso", "avance": 90, "detalle": "Pruebas T-01 a T-11 ejecutadas. Escaneo de puertos con nmap (-Pn -sT, top 1000 puertos) sobre la IP pública de la web: 22, 80 y 443 abiertos (22 solo desde la IP de administración); 3306 no responde desde Internet. Pendiente: prueba de restauración de respaldo." },
-      { "id": "E8", "nombre": "Publicación del sistema en GitHub y Cloudflare Pages", "estado": "Completada", "avance": 100, "detalle": "Repositorio público https://github.com/Papovish/darsr-grupo14 y sistema publicado en https://darsr-grupo14.pages.dev (Cloudflare Pages; build copia index.html, assets y data). Pendiente de los integrantes: commits propios en el repositorio." },
-      { "id": "E9", "nombre": "Documento técnico PDF generado por el sistema", "estado": "En curso", "avance": 50, "detalle": "Generación desde el apartado Documento de esta aplicación." }
-    ],
-    "evidencias": [
-      { "id": "EV-01", "etapa": "E2", "tipo": "Identificadores de recursos", "descripcion": "IDs de VPC, subredes, IGW y rutas registrados en recursos-aws-grupo14.md" },
-      { "id": "EV-02", "etapa": "E3", "tipo": "Reglas configuradas", "descripcion": "SG web: 80 y 443 desde 0.0.0.0/0; 22 desde IP de administración. SG BD: 3306 desde sg-09948db4152f5d3c3; 22 desde el SG web." },
-      { "id": "EV-03", "etapa": "E4", "tipo": "Captura de consola", "descripcion": "Salida de SHOW DATABASES, SELECT user,host FROM mysql.user y SHOW TABLES sobre darsr_g14 (registrada en el log de sesión)." },
-      { "id": "EV-04", "etapa": "E6", "tipo": "Prueba de funcionamiento", "descripcion": "Pedido N.º 1 registrado de extremo a extremo; stock 15 → 14; RUT cifrado en clientes.rut." },
-      { "id": "EV-05", "etapa": "E1", "tipo": "Identificador de recurso", "descripcion": "Trail darsr-g14-trail (ARN arn:aws:cloudtrail:us-east-1:<CUENTA>:trail/darsr-g14-trail) y budget darsr-g14-presupuesto (USD 5)." }
-    ]
-  },
-
-  "verificacion": {
-    "pruebas": [
-      { "id": "T-01", "nombre": "Integridad de la BD restaurada", "metodo": "Consultas COUNT y SHOW TABLES sobre darsr_g14", "resultado": "Aprobado", "evidencia": "Tablas clientes, detalle_pedido, pedidos y productos presentes; 8 productos cargados", "riesgos": ["R-G14-13"] },
-      { "id": "T-02", "nombre": "Inyección SQL en el buscador", "metodo": "GET index.php?q=' OR 1=1-- desde el servidor web", "resultado": "Aprobado", "evidencia": "0 resultados y sin error de SQL; consulta preparada", "riesgos": ["R-G14-02", "R-G14-09"] },
-      { "id": "T-03", "nombre": "Acceso al panel admin sin sesión", "metodo": "GET admin.php sin cookie de sesión", "resultado": "Aprobado", "evidencia": "HTTP 302 hacia admin_login.php", "riesgos": ["R-G14-03"] },
-      { "id": "T-04", "nombre": "Respaldo de configuración expuesto", "metodo": "GET backup/config.php.bak", "resultado": "Aprobado", "evidencia": "HTTP 404; directorio eliminado y extensiones bloqueadas en Apache", "riesgos": ["R-G14-01"] },
-      { "id": "T-05", "nombre": "Protección CSRF", "metodo": "POST a carrito.php y checkout.php con token falso", "resultado": "Aprobado", "evidencia": "HTTP 403 en ambos casos", "riesgos": ["R-G14-06"] },
-      { "id": "T-06", "nombre": "BD no accesible desde Internet", "metodo": "Conexión TCP al puerto 3306 desde el PC del grupo", "resultado": "Aprobado", "evidencia": "10.14.2.65:3306 no responde desde fuera de la VPC; sin IP pública", "riesgos": ["R-G14-14"] },
-      { "id": "T-07", "nombre": "Cifrado de datos personales", "metodo": "Consulta SQL sobre clientes.rut", "resultado": "Aprobado", "evidencia": "El RUT se almacena como texto cifrado en base64; el panel lo descifra", "riesgos": ["R-G14-07"] },
-      { "id": "T-08", "nombre": "Cifrado en tránsito y cabeceras", "metodo": "curl -D - sobre https://10.14.1.87/", "resultado": "Aprobado", "evidencia": "Strict-Transport-Security, X-Frame-Options DENY, Content-Security-Policy, cookie Secure/HttpOnly/SameSite=Strict, Server: Apache sin versión", "riesgos": ["R-G14-05"] },
-      { "id": "T-09", "nombre": "Privilegios del usuario de aplicación", "metodo": "SELECT user,host FROM mysql.user", "resultado": "Aprobado", "evidencia": "Usuario tienda_app@10.14.1.87 creado; sin GRANT ALL; cuenta tienda@% eliminada del diseño", "riesgos": ["R-G14-01", "R-G14-04"] },
-      { "id": "T-10", "nombre": "Registro de actividad", "metodo": "get-trail-status sobre darsr-g14-trail", "resultado": "Aprobado", "evidencia": "IsLogging = true; trail multi-región", "riesgos": ["R-G14-08"] },
-      { "id": "T-11", "nombre": "Control de costos", "metodo": "describe-budgets", "resultado": "Aprobado", "evidencia": "darsr-g14-presupuesto: USD 5 mensual con alerta al 50%", "riesgos": ["R-G14-15"] }
-    ]
-  },
-
-  "politica": {
-    "general": {
-      "objetivo": "Proteger la confidencialidad, integridad y disponibilidad de la información de TecnoNorte, en particular los datos personales de sus clientes, durante su operación on premise y en la nube.",
-      "alcance": "Aplica a todo el personal, contratistas y sistemas de TecnoNorte, incluida la infraestructura en AWS.",
-      "roles": [
-        { "rol": "Dirección", "responsabilidad": "Aprobar la política y asignar recursos." },
-        { "rol": "Responsable de seguridad (CISO)", "responsabilidad": "Mantener el SGSI, revisar riesgos y coordinar controles." },
-        { "rol": "Administración de redes y sistemas", "responsabilidad": "Configurar, parchear y monitorear la infraestructura." },
-        { "rol": "Desarrollo web", "responsabilidad": "Aplicar desarrollo seguro y corregir vulnerabilidades." },
-        { "rol": "Responsable de datos", "responsabilidad": "Cumplir la Ley 21.719 sobre datos personales." }
-      ],
-      "marco_normativo": ["ISO/IEC 27001:2022", "ISO/IEC 27002:2022", "NIST CSF 2.0", "Ley 21.663 Marco de Ciberseguridad", "Ley 21.719 de Protección de Datos Personales"],
-      "lineamientos": [
-        "Las credenciales no se almacenan en código fuente ni en respaldos publicados.",
-        "Todo acceso administrativo requiere autenticación fuerte y registro de actividad.",
-        "Los datos personales se cifran en reposo y se transmiten solo por HTTPS.",
-        "Los privilegios se asignan con el mínimo necesario.",
-        "Todo cambio en la infraestructura se registra y se revisa."
-      ],
-      "sanciones": "El incumplimiento de esta política se sanciona según el reglamento interno de TecnoNorte y la normativa vigente.",
-      "ciclo_revision": "Anual, o antes si cambia la infraestructura o se produce un incidente."
-    },
-    "especificas": [
-      {
-        "id": "POL-ON",
-        "ambito": "On premise",
-        "objetivo": "Proteger la red, los equipos y los servidores de la infraestructura actual antes de la migración.",
-        "riesgos": ["R-G14-10", "R-G14-11", "R-G14-12", "R-G14-17"],
-        "lineamientos": ["Cambiar las credenciales por defecto de todos los equipos.", "Segmentar VLAN 10 y VLAN 20 con ACL que solo permitan el tráfico necesario.", "Realizar respaldos diarios de darsr_tienda y probar la restauración.", "Documentar y revisar la redundancia de enlaces y equipos."],
-        "control_iso": ["5.17", "8.22", "8.13", "5.30"]
-      },
-      {
-        "id": "POL-CLD",
-        "ambito": "On cloud (AWS)",
-        "objetivo": "Asegurar la cuenta y los recursos de la VPC 10.14.0.0/16 con responsabilidad compartida.",
-        "riesgos": ["R-G14-01", "R-G14-04", "R-G14-05", "R-G14-14", "R-G14-15", "R-G14-16"],
-        "lineamientos": ["Activar MFA en la cuenta root y usar usuarios con permisos mínimos.", "La base de datos no tiene IP pública; su acceso se limita al SG del servidor web.", "Todos los volúmenes EBS y las conexiones se cifran.", "CloudTrail activo y bucket de registros privado.", "Alerta de presupuesto para evitar cobros no previstos."],
-        "control_iso": ["8.5", "8.20", "8.24", "8.15", "5.23"]
-      }
-    ]
-  }
+                                      ],
+                        "descripcion":  "Sin respaldos de la BD on premise",
+                        "tipo":  "Inherente",
+                        "P":  3,
+                        "I":  4,
+                        "fuente_P":  "No se documentan respaldos automáticos de darsr_tienda",
+                        "fuente_I":  "Pérdida total de pedidos y clientes",
+                        "tratamiento":  {
+                                            "opcion":  "Mitigar",
+                                            "control":  "8.13",
+                                            "responsable":  "Administración de sistemas",
+                                            "prioridad":  3
+                                        },
+                        "etapa_migracion":  "E4",
+                        "residual":  {
+                                         "P":  1,
+                                         "I":  3
+                                     },
+                        "pruebas":  [
+                                        "T-16"
+                                    ]
+                    }
+                ],
+    "migracion":  {
+                      "arquitectura":  "VPC 10.14.0.0/16 en us-east-1. Subred pública 10.14.1.0/24 con el servidor web (EC2 t3.micro, Ubuntu 24.04, EBS cifrado) y su IP pública. Subred privada 10.14.2.0/24 con la base de datos (EC2 t3.micro, EBS cifrado, sin IP pública). Internet Gateway en la VPC; la subred privada sale a Internet a través de la instancia web (NAT de costo cero). Security Groups: web (80/443 desde Internet, 22 desde IP de administración), BD (3306 solo desde el SG web, 22 desde el SG web). CloudTrail multi-región y alerta de presupuesto.",
+                      "responsabilidad_compartida":  [
+                                                         {
+                                                             "componente":  "Infraestructura física y hipervisor",
+                                                             "aws":  "Sí",
+                                                             "grupo":  "No"
+                                                         },
+                                                         {
+                                                             "componente":  "Red de la VPC, subredes, IGW y rutas",
+                                                             "aws":  "Plataforma",
+                                                             "grupo":  "Configuración y reglas"
+                                                         },
+                                                         {
+                                                             "componente":  "Security Groups",
+                                                             "aws":  "Motor de filtrado",
+                                                             "grupo":  "Reglas de mínimo privilegio"
+                                                         },
+                                                         {
+                                                             "componente":  "Sistema operativo Ubuntu y parches",
+                                                             "aws":  "No",
+                                                             "grupo":  "Sí"
+                                                         },
+                                                         {
+                                                             "componente":  "Apache, PHP y configuración TLS",
+                                                             "aws":  "No",
+                                                             "grupo":  "Sí"
+                                                         },
+                                                         {
+                                                             "componente":  "MariaDB, usuarios y privilegios",
+                                                             "aws":  "No",
+                                                             "grupo":  "Sí"
+                                                         },
+                                                         {
+                                                             "componente":  "Código de la aplicación y datos de clientes",
+                                                             "aws":  "No",
+                                                             "grupo":  "Sí"
+                                                         },
+                                                         {
+                                                             "componente":  "Cifrado de volúmenes EBS",
+                                                             "aws":  "Clave gestionada",
+                                                             "grupo":  "Habilitar y verificar"
+                                                         },
+                                                         {
+                                                             "componente":  "CloudTrail y registro",
+                                                             "aws":  "Servicio",
+                                                             "grupo":  "Configurar, revisar y proteger el bucket"
+                                                         },
+                                                         {
+                                                             "componente":  "Cuenta root, MFA y presupuesto",
+                                                             "aws":  "Servicio",
+                                                             "grupo":  "Responsabilidad del titular de la cuenta"
+                                                         }
+                                                     ],
+                      "etapas":  [
+                                     {
+                                         "id":  "E1",
+                                         "nombre":  "Asegurar la cuenta AWS",
+                                         "estado":  "Completada",
+                                         "avance":  100,
+                                         "detalle":  "CloudTrail activo y alerta de presupuesto USD 5 creados. MFA en root pendiente (limitación del Learner Lab). Completada con limitación documentada: MFA en root no es configurable en el Learner Lab; el riesgo R-G14-16 se trata con controles compensatorios (prueba T-15)."
+                                     },
+                                     {
+                                         "id":  "E2",
+                                         "nombre":  "VPC y subredes",
+                                         "estado":  "Completada",
+                                         "avance":  100,
+                                         "detalle":  "vpc-006a6370b5517cca4 (10.14.0.0/16), subred pública subnet-070b1e7ff682e5b0f, subred privada subnet-045622acace4ad178, IGW igw-0d42b1e4781787644, tablas de rutas rtb-0b039911093e51c34 y rtb-0c5abf0b158a458a3."
+                                     },
+                                     {
+                                         "id":  "E3",
+                                         "nombre":  "Instancias EC2 y Security Groups",
+                                         "estado":  "Completada",
+                                         "avance":  100,
+                                         "detalle":  "web i-008a8c45598b07bf8 (10.14.1.87); BD i-0db41bbdff99b61b8 (10.14.2.65); SG web sg-09948db4152f5d3c3; SG BD sg-0a2820223fef8b357."
+                                     },
+                                     {
+                                         "id":  "E4",
+                                         "nombre":  "Restauración de la base de datos",
+                                         "estado":  "Completada",
+                                         "avance":  100,
+                                         "detalle":  "MariaDB 10.11.14 instalado. Base darsr_g14 creada desde darsr_g14.sql. Usuario tienda_app@10.14.1.87 con SELECT, INSERT y UPDATE solo sobre darsr_g14.*. Escucha solo en 10.14.2.65."
+                                     },
+                                     {
+                                         "id":  "E5",
+                                         "nombre":  "Despliegue de la tienda y HTTPS",
+                                         "estado":  "Completada",
+                                         "avance":  100,
+                                         "detalle":  "Apache 2.4.58 y PHP 8.3 con TLS 1.2/1.3, redirección 80→443, HSTS. Certificado autofirmado para 10.14.1.87."
+                                     },
+                                     {
+                                         "id":  "E6",
+                                         "nombre":  "Controles de seguridad de la aplicación",
+                                         "estado":  "Completada",
+                                         "avance":  100,
+                                         "detalle":  "Credenciales fuera del código (/etc/tienda/app.ini), login de administración, consultas preparadas, CSRF, validaciones, transacciones, cifrado AES-256-GCM de datos personales, sin respaldos publicados."
+                                     },
+                                     {
+                                         "id":  "E7",
+                                         "nombre":  "Verificación y registro",
+                                         "estado":  "Completada",
+                                         "avance":  100,
+                                         "detalle":  "Pruebas T-01 a T-16 ejecutadas. Escaneo de puertos con nmap sobre la IP pública (22, 80 y 443 abiertos; 139, 445 y 3306 filtrados). Respaldo diario y prueba de restauración de darsr_g14 aprobados (T-16)."
+                                     },
+                                     {
+                                         "id":  "E8",
+                                         "nombre":  "Publicación del sistema en GitHub y Cloudflare Pages",
+                                         "estado":  "Completada",
+                                         "avance":  100,
+                                         "detalle":  "Repositorio público https://github.com/Papovish/darsr-grupo14 y sistema publicado en https://darsr-grupo14.pages.dev (Cloudflare Pages; build copia index.html, assets y data). Pendiente de los integrantes: commits propios en el repositorio."
+                                     },
+                                     {
+                                         "id":  "E9",
+                                         "nombre":  "Documento técnico PDF generado por el sistema",
+                                         "estado":  "En curso",
+                                         "avance":  50,
+                                         "detalle":  "Generación desde el apartado Documento de esta aplicación."
+                                     }
+                                 ],
+                      "evidencias":  [
+                                         {
+                                             "id":  "EV-01",
+                                             "etapa":  "E2",
+                                             "tipo":  "Identificadores de recursos",
+                                             "descripcion":  "IDs de VPC, subredes, IGW y rutas registrados en recursos-aws-grupo14.md"
+                                         },
+                                         {
+                                             "id":  "EV-02",
+                                             "etapa":  "E3",
+                                             "tipo":  "Reglas configuradas",
+                                             "descripcion":  "SG web: 80 y 443 desde 0.0.0.0/0; 22 desde IP de administración. SG BD: 3306 desde sg-09948db4152f5d3c3; 22 desde el SG web."
+                                         },
+                                         {
+                                             "id":  "EV-03",
+                                             "etapa":  "E4",
+                                             "tipo":  "Captura de consola",
+                                             "descripcion":  "Salida de SHOW DATABASES, SELECT user,host FROM mysql.user y SHOW TABLES sobre darsr_g14 (registrada en el log de sesión)."
+                                         },
+                                         {
+                                             "id":  "EV-04",
+                                             "etapa":  "E6",
+                                             "tipo":  "Prueba de funcionamiento",
+                                             "descripcion":  "Pedido N.º 1 registrado de extremo a extremo; stock 15 → 14; RUT cifrado en clientes.rut."
+                                         },
+                                         {
+                                             "id":  "EV-05",
+                                             "etapa":  "E1",
+                                             "tipo":  "Identificador de recurso",
+                                             "descripcion":  "Trail darsr-g14-trail (ARN arn:aws:cloudtrail:us-east-1:<CUENTA>:trail/darsr-g14-trail) y budget darsr-g14-presupuesto (USD 5)."
+                                         }
+                                     ]
+                  },
+    "verificacion":  {
+                         "pruebas":  [
+                                         {
+                                             "id":  "T-01",
+                                             "nombre":  "Integridad de la BD restaurada",
+                                             "metodo":  "Consultas COUNT y SHOW TABLES sobre darsr_g14",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "Tablas clientes, detalle_pedido, pedidos y productos presentes; 8 productos cargados",
+                                             "riesgos":  [
+                                                             "R-G14-13"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-02",
+                                             "nombre":  "Inyección SQL en el buscador",
+                                             "metodo":  "GET index.php?q=\u0027 OR 1=1-- desde el servidor web",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "0 resultados y sin error de SQL; consulta preparada",
+                                             "riesgos":  [
+                                                             "R-G14-02",
+                                                             "R-G14-09"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-03",
+                                             "nombre":  "Acceso al panel admin sin sesión",
+                                             "metodo":  "GET admin.php sin cookie de sesión",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "HTTP 302 hacia admin_login.php",
+                                             "riesgos":  [
+                                                             "R-G14-03"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-04",
+                                             "nombre":  "Respaldo de configuración expuesto",
+                                             "metodo":  "GET backup/config.php.bak",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "HTTP 404; directorio eliminado y extensiones bloqueadas en Apache",
+                                             "riesgos":  [
+                                                             "R-G14-01"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-05",
+                                             "nombre":  "Protección CSRF",
+                                             "metodo":  "POST a carrito.php y checkout.php con token falso",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "HTTP 403 en ambos casos",
+                                             "riesgos":  [
+                                                             "R-G14-06"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-06",
+                                             "nombre":  "BD no accesible desde Internet",
+                                             "metodo":  "Conexión TCP al puerto 3306 desde el PC del grupo",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "10.14.2.65:3306 no responde desde fuera de la VPC; sin IP pública",
+                                             "riesgos":  [
+                                                             "R-G14-14"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-07",
+                                             "nombre":  "Cifrado de datos personales",
+                                             "metodo":  "Consulta SQL sobre clientes.rut",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "El RUT se almacena como texto cifrado en base64; el panel lo descifra",
+                                             "riesgos":  [
+                                                             "R-G14-07"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-08",
+                                             "nombre":  "Cifrado en tránsito y cabeceras",
+                                             "metodo":  "curl -D - sobre https://52.204.200.51/",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "Strict-Transport-Security, X-Frame-Options DENY, Content-Security-Policy, cookie Secure/HttpOnly/SameSite=Strict, Server: Apache sin versión",
+                                             "riesgos":  [
+                                                             "R-G14-05"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-09",
+                                             "nombre":  "Privilegios del usuario de aplicación",
+                                             "metodo":  "SELECT user,host FROM mysql.user",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "Usuario tienda_app@10.14.1.87 creado; sin GRANT ALL; cuenta tienda@% eliminada del diseño",
+                                             "riesgos":  [
+                                                             "R-G14-01",
+                                                             "R-G14-04"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-10",
+                                             "nombre":  "Registro de actividad",
+                                             "metodo":  "get-trail-status sobre darsr-g14-trail",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "IsLogging = true; trail multi-región",
+                                             "riesgos":  [
+                                                             "R-G14-08"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-11",
+                                             "nombre":  "Control de costos",
+                                             "metodo":  "describe-budgets",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "darsr-g14-presupuesto: USD 5 mensual con alerta al 50%",
+                                             "riesgos":  [
+                                                             "R-G14-15"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-12",
+                                             "nombre":  "Salida a Internet de la red AWS sin dispositivo on premise",
+                                             "metodo":  "describe-route-tables de vpc-006a6370b5517cca4 y describe-internet-gateways",
+                                             "resultado":  "Aprobado (mitigación parcial: una sola zona de disponibilidad)",
+                                             "evidencia":  "rtb-0b039911093e51c34: 0.0.0.0/0 → igw-0d42b1e4781787644. La BD sale a Internet por la instancia web (NAT), sin pasar por el router on premise. Punto único restante: una zona y una instancia NAT.",
+                                             "riesgos":  [
+                                                             "R-G14-10"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-13",
+                                             "nombre":  "Servicios de archivos y BD no expuestos a Internet",
+                                             "metodo":  "nmap -Pn -sT -p 139,445,3306 \u003cIP pública de la web\u003e",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "139 (NetBIOS), 445 (SMB) y 3306 (MySQL) filtrados desde Internet. No hay servidor de archivos en AWS; la BD está en subred privada sin IP pública.",
+                                             "riesgos":  [
+                                                             "R-G14-11"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-14",
+                                             "nombre":  "Sin credenciales por defecto ni acceso SSH con contraseña",
+                                             "metodo":  "id cisco y sshd -T en la web y en la BD",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "Usuario cisco inexistente en web y BD. PasswordAuthentication no y PubkeyAuthentication yes en ambos. Acceso solo con clave ed25519.",
+                                             "riesgos":  [
+                                                             "R-G14-12"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-15",
+                                             "nombre":  "Control compensatorio de la cuenta root sin MFA",
+                                             "metodo":  "iam get-account-summary (AccountMFAEnabled), cloudtrail get-trail-status y budgets describe-budgets",
+                                             "resultado":  "Aprobado con limitación del entorno",
+                                             "evidencia":  "AccountMFAEnabled = 0 (no configurable en el Learner Lab). CloudTrail darsr-g14-trail registrando (IsLogging = true). Alerta de presupuesto darsr-g14-presupuesto activa. Sin usuarios IAM creados.",
+                                             "riesgos":  [
+                                                             "R-G14-16"
+                                                         ]
+                                         },
+                                         {
+                                             "id":  "T-16",
+                                             "nombre":  "Respaldo diario y restauración de darsr_g14",
+                                             "metodo":  "mariadb-dump (cron 03:30 diario) y restauración en la base temporal darsr_restore_test",
+                                             "resultado":  "Aprobado",
+                                             "evidencia":  "Respaldo darsr_g14-2026-12-04-2018.sql.gz (root 600). Restauración: clientes 1=1, detalle_pedido 1=1, pedidos 1=1, productos 8=8. Base temporal eliminada al terminar.",
+                                             "riesgos":  [
+                                                             "R-G14-17"
+                                                         ]
+                                         }
+                                     ]
+                     },
+    "politica":  {
+                     "general":  {
+                                     "objetivo":  "Proteger la confidencialidad, integridad y disponibilidad de la información de TecnoNorte, en particular los datos personales de sus clientes, durante su operación on premise y en la nube.",
+                                     "alcance":  "Aplica a todo el personal, contratistas y sistemas de TecnoNorte, incluida la infraestructura en AWS.",
+                                     "roles":  [
+                                                   {
+                                                       "rol":  "Dirección",
+                                                       "responsabilidad":  "Aprobar la política y asignar recursos."
+                                                   },
+                                                   {
+                                                       "rol":  "Responsable de seguridad (CISO)",
+                                                       "responsabilidad":  "Mantener el SGSI, revisar riesgos y coordinar controles."
+                                                   },
+                                                   {
+                                                       "rol":  "Administración de redes y sistemas",
+                                                       "responsabilidad":  "Configurar, parchear y monitorear la infraestructura."
+                                                   },
+                                                   {
+                                                       "rol":  "Desarrollo web",
+                                                       "responsabilidad":  "Aplicar desarrollo seguro y corregir vulnerabilidades."
+                                                   },
+                                                   {
+                                                       "rol":  "Responsable de datos",
+                                                       "responsabilidad":  "Cumplir la Ley 21.719 sobre datos personales."
+                                                   }
+                                               ],
+                                     "marco_normativo":  [
+                                                             "ISO/IEC 27001:2022",
+                                                             "ISO/IEC 27002:2022",
+                                                             "NIST CSF 2.0",
+                                                             "Ley 21.663 Marco de Ciberseguridad",
+                                                             "Ley 21.719 de Protección de Datos Personales"
+                                                         ],
+                                     "lineamientos":  [
+                                                          "Las credenciales no se almacenan en código fuente ni en respaldos publicados.",
+                                                          "Todo acceso administrativo requiere autenticación fuerte y registro de actividad.",
+                                                          "Los datos personales se cifran en reposo y se transmiten solo por HTTPS.",
+                                                          "Los privilegios se asignan con el mínimo necesario.",
+                                                          "Todo cambio en la infraestructura se registra y se revisa."
+                                                      ],
+                                     "sanciones":  "El incumplimiento de esta política se sanciona según el reglamento interno de TecnoNorte y la normativa vigente.",
+                                     "ciclo_revision":  "Anual, o antes si cambia la infraestructura o se produce un incidente."
+                                 },
+                     "especificas":  [
+                                         {
+                                             "id":  "POL-ON",
+                                             "ambito":  "On premise",
+                                             "objetivo":  "Proteger la red, los equipos y los servidores de la infraestructura actual antes de la migración.",
+                                             "riesgos":  [
+                                                             "R-G14-10",
+                                                             "R-G14-11",
+                                                             "R-G14-12",
+                                                             "R-G14-17"
+                                                         ],
+                                             "lineamientos":  [
+                                                                  "Cambiar las credenciales por defecto de todos los equipos.",
+                                                                  "Segmentar VLAN 10 y VLAN 20 con ACL que solo permitan el tráfico necesario.",
+                                                                  "Realizar respaldos diarios de darsr_tienda y probar la restauración.",
+                                                                  "Documentar y revisar la redundancia de enlaces y equipos."
+                                                              ],
+                                             "control_iso":  [
+                                                                 "5.17",
+                                                                 "8.22",
+                                                                 "8.13",
+                                                                 "5.30"
+                                                             ]
+                                         },
+                                         {
+                                             "id":  "POL-CLD",
+                                             "ambito":  "On cloud (AWS)",
+                                             "objetivo":  "Asegurar la cuenta y los recursos de la VPC 10.14.0.0/16 con responsabilidad compartida.",
+                                             "riesgos":  [
+                                                             "R-G14-01",
+                                                             "R-G14-04",
+                                                             "R-G14-05",
+                                                             "R-G14-14",
+                                                             "R-G14-15",
+                                                             "R-G14-16"
+                                                         ],
+                                             "lineamientos":  [
+                                                                  "Activar MFA en la cuenta root y usar usuarios con permisos mínimos.",
+                                                                  "La base de datos no tiene IP pública; su acceso se limita al SG del servidor web.",
+                                                                  "Todos los volúmenes EBS y las conexiones se cifran.",
+                                                                  "CloudTrail activo y bucket de registros privado.",
+                                                                  "Alerta de presupuesto para evitar cobros no previstos."
+                                                              ],
+                                             "control_iso":  [
+                                                                 "8.5",
+                                                                 "8.20",
+                                                                 "8.24",
+                                                                 "8.15",
+                                                                 "5.23"
+                                                             ]
+                                         }
+                                     ]
+                 }
 }
